@@ -24,7 +24,7 @@ export class ControlPanel {
     reelManager: ReelManager,
     paytableModal: PaytableModal,
     winRollup: WinRollup
-  ) {
+  ){
     this.audioManager = audioManager;
     this.reelManager = reelManager;
     this.paytableModal = paytableModal;
@@ -54,7 +54,7 @@ export class ControlPanel {
 
     const balanceValueText = new PIXI.Text(`$${this.balance}`, {
       fontFamily: "Arial",
-      fontSize: 40,
+      fontSize: 42,
       fill: 0xffffff,
       align: "left",
     });

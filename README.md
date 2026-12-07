@@ -1,107 +1,79 @@
+# MYSTICAL FOREST ADVENTURE
 
-# MYSTICAL FOREST ADVENTURE - Slot Game using PIXI.js
-
-## Table of Contents
-- [Introduction](#introduction)
-- [Features](#features)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Game Components](#game-components)
-- [File Structure](#file-structure)
-- [Contributing](#contributing)
-- [License](#license)
-
-## Introduction
-This is a slot machine game built using **PIXI.js** for rendering graphics and animations. The game includes spinning reels, a preloader screen, and interactive UI elements such as bet controls, a spin button, and a modal popup for game info.
+An HTML5 Canvas / WebGL 5×3 slot machine game built with **TypeScript**, **PixiJS**, **pixi-spine**, **GSAP**, **Howler.js**, and **Vite**.
 
 ## Features
-- Preloader with progress bar and animated logo.
-- 3x5 slot reels with customizable symbols.
-- Bet controls with increase/decrease buttons.
-- Spin functionality with balance and win tracking.
-- Game information popup (paytable) using a modal.
-- Responsive design for different screen sizes.
+
+- **Preloader & Welcome Screen**: Progress bar preloader followed by a Spine intro animation (`Popups.json`) and Welcome Screen.
+- **5×3 Strip-Based Reels**: Smooth looping reel strips with masking, staggered stops, bounce-back, and **Quick Stop** (click Spin again while spinning).
+- **20 Paylines & Wild Substitution**: Evaluates 20 left-to-right paylines with `Wild` (`LG_Wild`) substitution.
+- **Win Rollup**: Dims non-winning symbols and plays each winning symbol's Spine `"WIN"` animation until the next spin.
+- **Free Spins**: Landing `Scatter` on Reels 1, 3, and 5 triggers **10 Free Spins** using dedicated Free Spin reel strips and a live `Free Spins Left` ticker.
+- **Paytable & Rules Modal**: In-game paytable and rules popup via the Info (`i`) button.
+- **Cheat Button**: Top-left `FREE SPIN` button to test the Free Spins trigger on demand.
+
+## What Was Implemented
+
+- **Spin Logic** ([ReelManager.ts](src/managers/ReelManager.ts)): Strip-based 5×3 reel containers with duplicate bottom buffer symbols, `ReelMask` clipping, upward crank-up, staggered reel stops, bounce-back settling, and **Quick Stop** (with immediate landing sync).
+- **Evaluation** ([SlotMath.ts](src/math/SlotMath.ts)): 20 left-to-right paylines and 50-stop weighted reel strips tuned to ~94% combined RTP.
+- **Wild Payouts** ([SlotMath.ts](src/math/SlotMath.ts), [WinRollup.ts](src/ui/WinRollup.ts)): `Wild` (`LG_Wild`) substitutes for all non-Scatter symbols, awarding whichever pays higher (pure Wilds vs. substituted symbol) while playing `LG_Wild`'s own `"WIN"` Spine animation.
+- **Free Spin Logic** ([ControlPanel.ts](src/ui/ControlPanel.ts), [SlotMath.ts](src/math/SlotMath.ts)): Scatters on Reels 1, 3, and 5 trigger **10 Free Spins** using dedicated `FREE_SPIN_REEL_STRIPS`, live `Free Spins Left` ticker updates, and a top-left `FREE SPIN` cheat button that plays the triggering spin.
+- **Spine Animations** ([SlotGame.ts](src/SlotGame.ts), [WelcomeScreen.ts](src/ui/WelcomeScreen.ts), [WinRollup.ts](src/ui/WinRollup.ts)): Integrated `pixi-spine` (`@pixi-spine/runtime-4.0`) for the looping background (`BaseGame_BG`), Welcome Screen intro/loop (`Popups`), and winning symbol `"WIN"` animations.
 
 ## Prerequisites
-Make sure you have the following installed:
-- **Node.js** (v14 or higher)
-- **npm** or **yarn** for managing dependencies.
-- **Parcel** as the build tool.
 
-## Installation
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/yourusername/slot-game-pixi.git
-   cd slot-game-pixi
-   ```
+- **Node.js** (v18 or higher)
+- **npm**
 
-2. Install the dependencies:
-   ```bash
+## Getting Started
+
+1. Install dependencies:
+   ```powershell
    npm install
    ```
 
-3. Start the development server:
-   ```bash
+2. Start the development server:
+   ```powershell
    npm start
    ```
+   Open `http://localhost:1234` in your browser (or run `npm run dev` to open it automatically).
 
-   Parcel will automatically bundle your project and serve it on a local development server. You can view the game at `http://localhost:1234`.
+3. Build for production:
+   ```powershell
+   npm run build
+   ```
 
-## Usage
-After starting the game, the preloader will show a progress bar. Once the loading is complete, click on the screen to enter the main game.
+## Project Structure
 
-**Controls**:
-- Use the left and right arrow buttons to adjust the bet amount.
-- Click the **Spin** button to spin the reels.
-- Click the **Info** button to view the paytable in a modal popup.
-
-## Game Components
-### 1. **Preloader**
-   The preloader displays a progress bar and the game logo while assets are being loaded. Once the loading is complete, the player can click to enter the game.
-   
-### 2. **Reels**
-   The game consists of 3 rows and 5 columns of symbols, which spin to determine the outcome of each play.
-
-### 3. **Control Panel**
-   - **Balance**: Displays the player's current balance.
-   - **Bet Amount**: Adjust the bet amount using arrow buttons.
-   - **Win Amount**: Displays the win amount after a spin.
-
-### 4. **Modal Popup**
-   A paytable modal that provides information about the game symbols and their corresponding rewards.
-
-## File Structure
-```
-slot-game-pixi/
-├── assets/                  # Contains images, sounds, and spritesheets
+```text
+MYSTICAL-FOREST-ADVENTURE/
+├── Assets/                  # Backgrounds, symbols, sounds, and Spine animations
+├── spritesheets/            # TexturePacker JSON + PNG spritesheets
 ├── src/
-│   ├── slot-game.js         # Main game logic
-│   └── components/          # Reusable components like reels, UI, etc.
-├── dist/                    # Built files after running Parcel
-├── package.json             # Dependencies and scripts
-└── README.md                # This file
+│   ├── config/
+│   │   └── gameConfig.ts    # Canvas, reel, and state machine enums/constants
+│   ├── managers/
+│   │   ├── AudioManager.ts  # Howler.js sound effects & background music
+│   │   └── ReelManager.ts   # Reel strips, masking, spin, and Quick Stop
+│   ├── math/
+│   │   └── SlotMath.ts      # Weighted reel strips, 20 paylines, Wild & Scatter math
+│   ├── ui/
+│   │   ├── ControlPanel.ts  # Balance, bet, win, spin/quick-stop, and Free Spins loop
+│   │   ├── PaytableModal.ts # Paytable & game rules popup
+│   │   ├── Preloader.ts     # Loading bar & entry prompt
+│   │   ├── WelcomeScreen.ts # Spine intro & Continue overlay
+│   │   └── WinRollup.ts     # Dimming & Spine "WIN" animations on winning symbols
+│   ├── SlotGame.ts          # Main game coordinator
+│   └── main.ts              # Application entry point
+├── index.html
+├── package.json
+└── tsconfig.json
 ```
 
-## Contributing
-If you'd like to contribute, please fork the repository and use a feature branch. Pull requests are warmly welcome.
+## Credits
 
-1. Fork the repo.
-2. Create your feature branch:
-   ```bash
-   git checkout -b feature/your-feature
-   ```
-3. Commit your changes:
-   ```bash
-   git commit -m 'Add some feature'
-   ```
-4. Push to the branch:
-   ```bash
-   git push origin feature/your-feature
-   ```
-5. Submit a pull request.
+- Art, spritesheets, audio, and Spine animation assets are from [Akash-Gher/MYSTICAL-FOREST-ADVENTURE](https://github.com/Akash-Gher/MYSTICAL-FOREST-ADVENTURE).
 
 ## License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
----
+MIT
