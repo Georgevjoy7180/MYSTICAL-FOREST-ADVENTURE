@@ -1,0 +1,21 @@
+{
+  "name": "mystical-forest-adventure",
+  "version": "1.0.0",
+  "description": "MYSTICAL FOREST ADVENTURE - Slot Game using PIXI.js",
+  "private": true,
+  "scripts": {
+    "dev": "vite --port 1234 --open",
+    "start": "vite --port 1234",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 1234"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "pixi-spine": "^4.0.6",
+    "pixi.js": "^7.2.0"
+  }
+}
