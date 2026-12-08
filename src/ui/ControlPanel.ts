@@ -1,7 +1,7 @@
 import { GAME_CONFIG, GameMode, SpinState } from "../config/gameConfig";
 import { AudioManager } from "../managers/AudioManager";
 import { ReelManager } from "../managers/ReelManager";
-import { SlotMath } from "../math/SlotMath";
+import { PaylineWin, SlotMath } from "../math/SlotMath";
 import { PaytableModal } from "./PaytableModal";
 import { WinRollup } from "./WinRollup";
 
@@ -243,7 +243,9 @@ export class ControlPanel {
         winValueText.text = `$${this.winAmount}`;
         balanceValueText.text = `$${this.balance}`;
 
-        if (evaluation.winningLines.length > 0) {
+        if (evaluation.winningLines.length > 1) {
+          await this.playWinSequence(evaluation.winningLines, grid);
+        } else if (evaluation.winningLines.length > 0) {
           this.winRollup.show(
             evaluation.winningLines,
             this.reelManager.getReels(),
@@ -306,7 +308,7 @@ export class ControlPanel {
       triggerGrid[2][1] = GAME_CONFIG.scatterSymbolId;
       triggerGrid[4][1] = GAME_CONFIG.scatterSymbolId;
 
-      this.reelManager.spin(false, triggerGrid).then((grid) => {
+      this.reelManager.spin(false, triggerGrid).then(async (grid) => {
         const evaluation = SlotMath.evaluateSpin(grid, this.betAmount);
         this.winAmount = evaluation.totalWin;
         this.balance =
@@ -314,7 +316,10 @@ export class ControlPanel {
         winValueText.text = `$${this.winAmount}`;
         balanceValueText.text = `$${this.balance}`;
 
-        if (evaluation.winningLines.length > 0) {
+        if (evaluation.winningLines.length > 1) {
+          setState(SpinState.STOPPING);
+          await this.playWinSequence(evaluation.winningLines, grid);
+        } else if (evaluation.winningLines.length > 0) {
           this.winRollup.show(
             evaluation.winningLines,
             this.reelManager.getReels(),
@@ -342,7 +347,7 @@ export class ControlPanel {
           this.winRollup.clear(this.reelManager.getReels());
           setState(SpinState.SPINNING);
 
-          this.reelManager.spin(false).then((grid) => {
+          this.reelManager.spin(false).then(async (grid) => {
             const evaluation = SlotMath.evaluateSpin(grid, this.betAmount);
             this.winAmount = evaluation.totalWin;
             this.balance =
@@ -350,7 +355,10 @@ export class ControlPanel {
             winValueText.text = `$${this.winAmount}`;
             balanceValueText.text = `$${this.balance}`;
 
-            if (evaluation.winningLines.length > 0) {
+            if (evaluation.winningLines.length > 1) {
+              setState(SpinState.STOPPING);
+              await this.playWinSequence(evaluation.winningLines, grid);
+            } else if (evaluation.winningLines.length > 0) {
               this.winRollup.show(
                 evaluation.winningLines,
                 this.reelManager.getReels(),
@@ -411,5 +419,31 @@ export class ControlPanel {
     infoButton.on("pointerup", () => {
       infoButton.texture = infoTextures.idle;
     });
+  }
+
+  private delay(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  private async playWinSequence(
+    winLines: PaylineWin[],
+    grid: number[][]
+  ): Promise<void> {
+    if (winLines.length <= 1) return;
+
+    // all win lines together for 3 seconds
+    this.reelManager.showAllWinLines(winLines, this.winRollup, grid);
+    await this.delay(3000);
+    this.reelManager.clearWinLines(this.winRollup);
+
+    // each line win animation for 3 seconds each
+    for (const line of winLines) {
+      this.reelManager.setTickerText(`Line ${line.lineIndex + 1} Pays ${line.payout}`);
+      this.reelManager.showSingleWinLine(line, this.winRollup, grid);
+      await this.delay(3000);
+      this.reelManager.clearWinLines(this.winRollup);
+    }
+
+    this.reelManager.setTickerText("Good Luck!");
   }
 }

@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from "../config/gameConfig";
-import { SlotMath } from "../math/SlotMath";
+import { PaylineWin, SlotMath } from "../math/SlotMath";
+import { WinRollup } from "../ui/WinRollup";
 import { AudioManager } from "./AudioManager";
 
 const STRIP_LENGTH = 12;
@@ -330,5 +331,25 @@ export class ReelManager {
       strip[r] = symbolId;
       reel.children[r].texture = PIXI.Texture.from(`symbol${symbolId}`);
     }
+  }
+
+  public showAllWinLines(
+    winLines: PaylineWin[],
+    winRollup: WinRollup,
+    grid: number[][]
+  ): void {
+    winRollup.show(winLines, this.reels, grid);
+  }
+
+  public showSingleWinLine(
+    line: PaylineWin,
+    winRollup: WinRollup,
+    grid: number[][]
+  ): void {
+    winRollup.show([line], this.reels, grid);
+  }
+
+  public clearWinLines(winRollup: WinRollup): void {
+    winRollup.clear(this.reels);
   }
 }
